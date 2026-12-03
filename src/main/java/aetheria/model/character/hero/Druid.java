@@ -86,7 +86,7 @@ public class Druid extends Hero implements SpellCaster, Healer, Shapeshifter {
 
     /**
      * Transforms the Druid into {@link FormType#BEAST}, granting percentage bonuses calculated
-     * from Normal-form stats. Calling while already in Beast form does not stack bonuses.
+     * from Normal-form stats (the effective attack includes any equipped weapon bonus, by design). Calling while already in Beast form does not stack bonuses.
      *
      * @return description of the transformation
      */

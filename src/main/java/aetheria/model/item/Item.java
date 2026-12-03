@@ -1,5 +1,6 @@
 package aetheria.model.item;
 
+import aetheria.exception.ItemNotFoundException;
 import aetheria.model.character.Hero;
 
 // STUB: milik Lutfi, akan diganti
@@ -17,7 +18,7 @@ public abstract class Item {
     public abstract String getDescription();
 
     // TODO(confirm-lutfi)
-    public abstract String use(Hero hero);
+    public abstract String use(Hero hero) throws ItemNotFoundException;
 
     public abstract boolean isConsumable();
 }

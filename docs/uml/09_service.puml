@@ -12,8 +12,9 @@ class BattleManager {
   + BattleManager(random: Random)
   + start(hero: Hero, monster: Monster): TurnResult
   + playerAttack(): TurnResult
-  + playerSkill(): TurnResult
-  + playerUsePotion(potion: Potion): TurnResult
+  + playerSkill(): TurnResult  « throws SkillAlreadyUsedException »
+  + playerHeal(): TurnResult  « throws SkillAlreadyUsedException »
+  + playerUsePotion(potion: Potion): TurnResult  « throws ItemNotFoundException »
   + monsterTurn(): TurnResult
   - processTurnStart(actor: Character): boolean
   - processTurnEnd(actor: Character): List<String>
@@ -50,6 +51,7 @@ class GameBalance {
   {static} + MONSTER_SKILL_CHANCE: double = 0.3
   {static} + STARTING_POTIONS: int
   {static} + STARTING_POTION_HEAL: int
+  {static} + MONSTER_SCALE_PERCENT: int
   {static} + BEAST_ATTACK_BONUS_PERCENT: int = 40
   {static} + BEAST_DEFENSE_BONUS_PERCENT: int = 20
   - GameBalance()
