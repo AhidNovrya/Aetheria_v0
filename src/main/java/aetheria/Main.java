@@ -1,4 +1,4 @@
-package com.aetheria;
+package aetheria;
 
 public class Main {
     public static void main(String[] args) {

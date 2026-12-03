@@ -8,7 +8,7 @@ abstract class Item {
   # Item(name: String)
   + getName(): String
   {abstract} + getDescription(): String
-  {abstract} + use(hero: Hero): String
+  {abstract} + use(hero: Hero): String  « throws ItemNotFoundException »
   {abstract} + isConsumable(): boolean
 }
 class Weapon {
