@@ -1,0 +1,58 @@
+@startuml
+title Aetheria v2 - Enum
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+enum HeroClass {
+  BARBARIAN
+  BARD
+  CLERIC
+  DRUID
+  FIGHTER
+  MONK
+  PALADIN
+  RANGER
+  ROGUE
+  SORCERER
+  WARLOCK
+  WIZARD
+  - displayName: String
+  - description: String
+  + getDisplayName(): String
+  + getDescription(): String
+}
+enum HeroRace {
+  HUMAN
+  ELF
+  DWARF
+  - bonusHp: int
+  - bonusAttack: int
+  - bonusDefense: int
+  - HeroRace(hp: int, atk: int, def: int)
+  + getDisplayName(): String
+  + getBonusHp(): int
+  + getBonusAttack(): int
+  + getBonusDefense(): int
+}
+enum MonsterType {
+  SLIME
+  GOBLIN
+  MIMIC
+  SKELETON
+  WOLF
+  + getDisplayName(): String
+}
+enum StatusType {
+  BURN
+  POISON
+  ROOT
+}
+enum FormType {
+  NORMAL
+  BEAST
+  OBJECT
+}
+note as N1
+  Lima enum. HeroClass murni (tanpa dependensi ke subclass hero).
+end note
+@enduml

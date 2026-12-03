@@ -1,0 +1,52 @@
+@startuml
+title Aetheria v2 - Package dan arah dependensi (MVC)
+skinparam shadowing false
+package "aetheria.controller" as controller {
+}
+package "aetheria.view" as view {
+}
+package "aetheria.util" as util {
+}
+package "aetheria.model.service" as model_service {
+}
+package "aetheria.model.character" as model_character {
+}
+package "aetheria.model.item" as model_item {
+}
+package "aetheria.model.quest" as model_quest {
+}
+package "aetheria.model.ability" as model_ability {
+}
+package "aetheria.model.enums" as model_enums {
+}
+package "aetheria.exception" as exception {
+}
+controller ..> view
+controller ..> util
+controller ..> model_service
+controller ..> model_character
+controller ..> model_item
+controller ..> model_quest
+view ..> model_character
+view ..> model_item
+view ..> model_quest
+view ..> model_service
+model_service ..> model_character
+model_service ..> model_item
+model_service ..> model_enums
+model_character ..> model_item
+model_character ..> model_ability
+model_character ..> model_enums
+model_item ..> model_character
+model_quest ..> model_character
+model_quest ..> model_enums
+model_item ..> exception
+model_quest ..> exception
+model_character ..> exception
+model_service ..> exception
+util ..> exception
+controller ..> exception
+note as N1
+  model tidak boleh bergantung ke view/controller
+end note
+@enduml

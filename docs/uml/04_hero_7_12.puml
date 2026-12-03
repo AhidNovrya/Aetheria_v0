@@ -1,0 +1,86 @@
+@startuml
+title Aetheria v2 - Hero 7-12 (Fergie)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+class Paladin {
+  {static} - SKILL_NAME: String = "Divine Smite"
+  + Paladin(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + performPhysicalSkill(target: Character): String
+  + healTarget(target: Character): String
+}
+class Ranger {
+  {static} - SKILL_NAME: String = "Precise Shot"
+  + Ranger(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + performPhysicalSkill(target: Character): String
+}
+class Rogue {
+  {static} - SKILL_NAME: String = "Sneak Attack"
+  + Rogue(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+  + applyStatus(target: Character): String
+}
+class Sorcerer {
+  {static} - SKILL_NAME: String = "Chaos Bolt"
+  + Sorcerer(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + applyStatus(target: Character): String
+}
+class Warlock {
+  {static} - SKILL_NAME: String = "Eldritch Blast"
+  + Warlock(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + drainLife(target: Character): String
+}
+class Wizard {
+  {static} - SKILL_NAME: String = "Fireball"
+  + Wizard(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + applyStatus(target: Character): String
+}
+abstract class Hero <<ref>>
+interface SpellCaster <<ref>>
+interface PhysicalSkillUser <<ref>>
+interface Healer <<ref>>
+interface LifeStealer <<ref>>
+interface StatusInflictor <<ref>>
+Paladin --|> Hero
+Ranger --|> Hero
+Rogue --|> Hero
+Sorcerer --|> Hero
+Warlock --|> Hero
+Wizard --|> Hero
+Paladin ..|> SpellCaster
+Ranger ..|> SpellCaster
+Sorcerer ..|> SpellCaster
+Warlock ..|> SpellCaster
+Wizard ..|> SpellCaster
+Paladin ..|> PhysicalSkillUser
+Ranger ..|> PhysicalSkillUser
+Rogue ..|> PhysicalSkillUser
+Paladin ..|> Healer
+Warlock ..|> LifeStealer
+Rogue ..|> StatusInflictor
+Sorcerer ..|> StatusInflictor
+Wizard ..|> StatusInflictor
+@enduml

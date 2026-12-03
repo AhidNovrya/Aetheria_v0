@@ -1,0 +1,105 @@
+@startuml
+title Aetheria v2 - Character, Hero, Monster
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+abstract class Character {
+  - name: String
+  - hp: int
+  - maxHp: int
+  - attackPower: int
+  - defense: int
+  - statuses: EnumMap<StatusType, Integer>
+  - form: FormType = NORMAL
+  - formAttackBonus: int
+  - formDefenseBonus: int
+  # Character(name: String, hp: int, atk: int, def: int)
+  + getName(): String
+  + getHp(): int
+  + getMaxHp(): int
+  + getAttackPower(): int
+  + getDefense(): int
+  + isAlive(): boolean
+  + attack(target: Character): int
+  + takeDamage(damage: int): int
+  + heal(amount: int): int
+  # dealDamage(target: Character, rawPower: int): int
+  # increaseStats(hp: int, atk: int, def: int): void
+  {abstract} + useSkill(target: Character): String
+  + addStatus(type: StatusType, turns: int): void
+  + hasStatus(type: StatusType): boolean
+  + tickStatusEffects(): int
+  + clearBattleEffects(): void
+  + getForm(): FormType
+  # setForm(form: FormType, atkBonus: int, defBonus: int): void
+}
+abstract class Hero {
+  - level: int
+  - exp: int
+  - expToNextLevel: int
+  - gold: int
+  - inventory: Inventory
+  - heroClass: HeroClass
+  - race: HeroRace
+  # Hero(name: String, heroClass: HeroClass, race: HeroRace, hp: int, atk: int, def: int)
+  - applyRaceBonuses(): void
+  + getHeroClass(): HeroClass
+  + getRace(): HeroRace
+  {abstract} + getSkillName(): String
+  + gainExp(amount: int): int
+  + addGold(amount: int): void
+  + spendGold(amount: int): void
+  + getAttackPower(): int
+  - levelUp(): void
+  {abstract} # applyLevelUpGrowth(): void
+  + addItem(item: Item): void
+  + useItem(item: Item): String
+  + equipWeapon(weapon: Weapon): void
+  + getItems(): List<Item>
+  + getLevel(): int
+  + getExp(): int
+  + getExpToNextLevel(): int
+  + getGold(): int
+}
+abstract class Monster {
+  - expReward: int
+  - goldReward: int
+  - type: MonsterType
+  # Monster(name: String, hp: int, atk: int, def: int, exp: int, gold: int, type: MonsterType)
+  + getExpReward(): int
+  + getGoldReward(): int
+  + getType(): MonsterType
+  {static} # scale(base: int, heroLevel: int): int
+}
+interface Damageable <<ref>>
+enum HeroClass <<ref>>
+enum HeroRace <<ref>>
+enum MonsterType <<ref>>
+enum StatusType <<ref>>
+enum FormType <<ref>>
+class Inventory <<ref>>
+class GameBalance <<ref>>
+abstract class Item <<ref>>
+class Weapon <<ref>>
+class InsufficientGoldException <<ref>>
+class InventoryFullException <<ref>>
+class ItemNotFoundException <<ref>>
+Hero --|> Character
+Monster --|> Character
+Character ..|> Damageable
+Hero *-- "1" Inventory : inventory
+Hero --> "1" HeroClass : heroClass
+Hero --> "1" HeroRace : race
+Monster --> "1" MonsterType : type
+Character --> "0..3" StatusType : statuses
+Character --> "1" FormType : form
+Hero ..> Weapon
+Character ..> GameBalance
+Hero ..> GameBalance
+Hero ..> InsufficientGoldException : <<throws>>
+Hero ..> InventoryFullException : <<throws>>
+Hero ..> ItemNotFoundException : <<throws>>
+note as N1
+  Hero tidak lagi membuka Inventory: akses lewat addItem/useItem/equipWeapon/getItems.
+end note
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+title Aetheria v2 - Hierarki Exception
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+left to right direction
+abstract class AetheriaException {
+  + AetheriaException(message: String)
+}
+class InvalidInputException {
+  + InvalidInputException(message: String)
+}
+class InventoryFullException {
+  + InventoryFullException(message: String)
+}
+class ItemNotFoundException {
+  + ItemNotFoundException(message: String)
+}
+class InsufficientGoldException {
+  + InsufficientGoldException(message: String)
+}
+class SkillAlreadyUsedException {
+  + SkillAlreadyUsedException(message: String)
+}
+class QuestNotFoundException {
+  + QuestNotFoundException(message: String)
+}
+class QuestNotCompletedException {
+  + QuestNotCompletedException(message: String)
+}
+class QuestAlreadyClaimedException {
+  + QuestAlreadyClaimedException(message: String)
+}
+InvalidInputException --|> AetheriaException
+InventoryFullException --|> AetheriaException
+ItemNotFoundException --|> AetheriaException
+InsufficientGoldException --|> AetheriaException
+SkillAlreadyUsedException --|> AetheriaException
+QuestNotFoundException --|> AetheriaException
+QuestNotCompletedException --|> AetheriaException
+QuestAlreadyClaimedException --|> AetheriaException
+note as N1
+  Checked untuk kesalahan pemain; unchecked (IllegalArgumentException/IllegalStateException) untuk bug programmer.
+end note
+@enduml

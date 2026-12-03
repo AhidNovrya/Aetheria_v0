@@ -1,0 +1,694 @@
+@startuml
+title Aetheria v2 - Model lengkap (semua package)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+package aetheria.model.enums {
+enum HeroClass {
+  BARBARIAN
+  BARD
+  CLERIC
+  DRUID
+  FIGHTER
+  MONK
+  PALADIN
+  RANGER
+  ROGUE
+  SORCERER
+  WARLOCK
+  WIZARD
+  - displayName: String
+  - description: String
+  + getDisplayName(): String
+  + getDescription(): String
+}
+enum HeroRace {
+  HUMAN
+  ELF
+  DWARF
+  - bonusHp: int
+  - bonusAttack: int
+  - bonusDefense: int
+  - HeroRace(hp: int, atk: int, def: int)
+  + getDisplayName(): String
+  + getBonusHp(): int
+  + getBonusAttack(): int
+  + getBonusDefense(): int
+}
+enum MonsterType {
+  SLIME
+  GOBLIN
+  MIMIC
+  SKELETON
+  WOLF
+  + getDisplayName(): String
+}
+enum StatusType {
+  BURN
+  POISON
+  ROOT
+}
+enum FormType {
+  NORMAL
+  BEAST
+  OBJECT
+}
+}
+
+package aetheria.model.ability {
+interface SpellCaster {
+  {abstract} + castSpell(target: Character): String
+}
+interface PhysicalSkillUser {
+  {abstract} + performPhysicalSkill(target: Character): String
+}
+interface Healer {
+  {abstract} + healTarget(target: Character): String
+}
+interface Shapeshifter {
+  {abstract} + transform(): String
+  {abstract} + revertForm(): String
+}
+interface LifeStealer {
+  {abstract} + drainLife(target: Character): String
+}
+interface StatusInflictor {
+  {abstract} + applyStatus(target: Character): String
+}
+interface Damageable {
+  {abstract} + takeDamage(damage: int): int
+  {abstract} + isAlive(): boolean
+}
+}
+
+package aetheria.model.character {
+abstract class Character {
+  - name: String
+  - hp: int
+  - maxHp: int
+  - attackPower: int
+  - defense: int
+  - statuses: EnumMap<StatusType, Integer>
+  - form: FormType = NORMAL
+  - formAttackBonus: int
+  - formDefenseBonus: int
+  # Character(name: String, hp: int, atk: int, def: int)
+  + getName(): String
+  + getHp(): int
+  + getMaxHp(): int
+  + getAttackPower(): int
+  + getDefense(): int
+  + isAlive(): boolean
+  + attack(target: Character): int
+  + takeDamage(damage: int): int
+  + heal(amount: int): int
+  # dealDamage(target: Character, rawPower: int): int
+  # increaseStats(hp: int, atk: int, def: int): void
+  {abstract} + useSkill(target: Character): String
+  + addStatus(type: StatusType, turns: int): void
+  + hasStatus(type: StatusType): boolean
+  + tickStatusEffects(): int
+  + clearBattleEffects(): void
+  + getForm(): FormType
+  # setForm(form: FormType, atkBonus: int, defBonus: int): void
+}
+abstract class Hero {
+  - level: int
+  - exp: int
+  - expToNextLevel: int
+  - gold: int
+  - inventory: Inventory
+  - heroClass: HeroClass
+  - race: HeroRace
+  # Hero(name: String, heroClass: HeroClass, race: HeroRace, hp: int, atk: int, def: int)
+  - applyRaceBonuses(): void
+  + getHeroClass(): HeroClass
+  + getRace(): HeroRace
+  {abstract} + getSkillName(): String
+  + gainExp(amount: int): int
+  + addGold(amount: int): void
+  + spendGold(amount: int): void
+  + getAttackPower(): int
+  - levelUp(): void
+  {abstract} # applyLevelUpGrowth(): void
+  + addItem(item: Item): void
+  + useItem(item: Item): String
+  + equipWeapon(weapon: Weapon): void
+  + getItems(): List<Item>
+  + getLevel(): int
+  + getExp(): int
+  + getExpToNextLevel(): int
+  + getGold(): int
+}
+abstract class Monster {
+  - expReward: int
+  - goldReward: int
+  - type: MonsterType
+  # Monster(name: String, hp: int, atk: int, def: int, exp: int, gold: int, type: MonsterType)
+  + getExpReward(): int
+  + getGoldReward(): int
+  + getType(): MonsterType
+  {static} # scale(base: int, heroLevel: int): int
+}
+}
+
+package aetheria.model.character.hero {
+class Barbarian {
+  {static} - SKILL_NAME: String = "Raging Strike"
+  + Barbarian(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+}
+class Bard {
+  {static} - SKILL_NAME: String = "Inspiring Tune"
+  + Bard(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+}
+class Cleric {
+  {static} - SKILL_NAME: String = "Healing Word"
+  + Cleric(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+}
+class Druid {
+  {static} - SKILL_NAME: String = "Wild Shape"
+  + Druid(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+  + transform(): String
+  + revertForm(): String
+}
+class Fighter {
+  {static} - SKILL_NAME: String = "Power Strike"
+  + Fighter(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+}
+class Monk {
+  {static} - SKILL_NAME: String = "Flurry of Blows"
+  + Monk(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+}
+class Paladin {
+  {static} - SKILL_NAME: String = "Divine Smite"
+  + Paladin(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + performPhysicalSkill(target: Character): String
+  + healTarget(target: Character): String
+}
+class Ranger {
+  {static} - SKILL_NAME: String = "Precise Shot"
+  + Ranger(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + performPhysicalSkill(target: Character): String
+}
+class Rogue {
+  {static} - SKILL_NAME: String = "Sneak Attack"
+  + Rogue(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+  + applyStatus(target: Character): String
+}
+class Sorcerer {
+  {static} - SKILL_NAME: String = "Chaos Bolt"
+  + Sorcerer(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + applyStatus(target: Character): String
+}
+class Warlock {
+  {static} - SKILL_NAME: String = "Eldritch Blast"
+  + Warlock(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + drainLife(target: Character): String
+}
+class Wizard {
+  {static} - SKILL_NAME: String = "Fireball"
+  + Wizard(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + applyStatus(target: Character): String
+}
+}
+
+package aetheria.model.character.monster {
+class Slime {
+  {static} - SKILL_NAME: String = "Arcane Regenerate"
+  + Slime(heroLevel: int)
+  + useSkill(target: Character): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+}
+class Goblin {
+  + Goblin(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+}
+class Mimic {
+  {static} - SKILL_NAME: String = "Mimic Bite"
+  + Mimic(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+  + transform(): String
+  + revertForm(): String
+  + drainLife(target: Character): String
+  + applyStatus(target: Character): String
+}
+class Skeleton {
+  {static} - SKILL_NAME: String = "Bone Strike"
+  + Skeleton(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+}
+class Wolf {
+  {static} - SKILL_NAME: String = "Rending Bite"
+  + Wolf(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+  + applyStatus(target: Character): String
+}
+}
+
+package aetheria.model.item {
+abstract class Item {
+  - name: String
+  # Item(name: String)
+  + getName(): String
+  {abstract} + getDescription(): String
+  {abstract} + use(hero: Hero): String
+  {abstract} + isConsumable(): boolean
+}
+class Weapon {
+  - bonusAttack: int
+  + Weapon(name: String, bonusAttack: int)
+  + getBonusAttack(): int
+  + getDescription(): String
+  + use(hero: Hero): String
+  + isConsumable(): boolean
+}
+class Potion {
+  - healAmount: int
+  + Potion(name: String, healAmount: int)
+  + getHealAmount(): int
+  + getDescription(): String
+  + use(hero: Hero): String
+  + isConsumable(): boolean
+}
+class Inventory {
+  - items: List<Item>
+  - equippedWeapon: Weapon
+  + addItem(item: Item): void
+  + removeItem(item: Item): void
+  + getItems(): List<Item>
+  + getConsumables(): List<Item>
+  + equipWeapon(weapon: Weapon): void
+  + getEquippedWeapon(): Optional<Weapon>
+  + getWeaponBonus(): int
+  + isFull(): boolean
+  + sortByName(): void
+}
+class Shop {
+  - catalog: Map<Item, Integer>
+  {static} + createDefault(): Shop
+  + getCatalog(): Map<Item, Integer>
+  + buy(hero: Hero, item: Item): void
+}
+}
+
+package aetheria.model.quest {
+class Quest {
+  - title: String
+  - targetType: MonsterType
+  - requiredKills: int
+  - currentKills: int
+  - rewardExp: int
+  - rewardGold: int
+  - claimed: boolean
+  + Quest(title: String, targetType: MonsterType, requiredKills: int, rewardExp: int, rewardGold: int)
+  + recordKill(type: MonsterType): void
+  + getProgress(): String
+  + isCompleted(): boolean
+  + isClaimed(): boolean
+  + claimReward(hero: Hero): void
+}
+class QuestManager {
+  - quests: List<Quest>
+  - activeQuest: Quest
+  {static} + createDefault(): QuestManager
+  + getQuests(): List<Quest>
+  + getActiveQuest(): Optional<Quest>
+  + acceptQuest(index: int): void
+  + recordKill(type: MonsterType): void
+  + claimReward(hero: Hero): void
+}
+}
+
+package aetheria.model.service {
+class GameBalance {
+  {static} + BASE_EXP_PER_LEVEL: int = 50
+  {static} + MAX_INVENTORY_SIZE: int = 10
+  {static} + MIN_DAMAGE: int = 1
+  {static} + BURN_DAMAGE: int
+  {static} + POISON_DAMAGE: int
+  {static} + STATUS_DURATION: int
+  {static} + MONSTER_SKILL_CHANCE: double = 0.3
+  {static} + STARTING_POTIONS: int
+  {static} + STARTING_POTION_HEAL: int
+  {static} + BEAST_ATTACK_BONUS_PERCENT: int = 40
+  {static} + BEAST_DEFENSE_BONUS_PERCENT: int = 20
+  - GameBalance()
+  {static} + calculateDamage(attack: int, defense: int): int
+  {static} + expToNextLevel(level: int): int
+}
+class HeroFactory {
+  {static} - REGISTRY: EnumMap<HeroClass, BiFunction<String, HeroRace, Hero>>
+  - HeroFactory()
+  {static} + create(type: HeroClass, name: String, race: HeroRace): Hero
+}
+class EncounterManager {
+  - random: Random
+  - dropTable: Map<MonsterType, List<Item>>
+  + EncounterManager(random: Random)
+  + generateMonster(type: MonsterType, heroLevel: int): Monster
+  + generateRandomMonster(heroLevel: int): Monster
+  + rollDrop(monster: Monster): Optional<Item>
+}
+class BattleManager {
+  - random: Random
+  - hero: Hero
+  - monster: Monster
+  - skillUsed: boolean
+  - finished: boolean
+  + BattleManager(random: Random)
+  + start(hero: Hero, monster: Monster): TurnResult
+  + playerAttack(): TurnResult
+  + playerSkill(): TurnResult
+  + playerUsePotion(potion: Potion): TurnResult
+  + monsterTurn(): TurnResult
+  - processTurnStart(actor: Character): boolean
+  - processTurnEnd(actor: Character): List<String>
+  + isFinished(): boolean
+  + getWinner(): Optional<Character>
+  + endBattle(): void
+}
+class TurnResult <<record>> {
+  - messages: List<String>
+  - finished: boolean
+  + messages(): List<String>
+  + finished(): boolean
+}
+}
+
+package aetheria.util {
+class InputHelper {
+  - InputHelper()
+  {static} + readInt(scanner: Scanner, min: int, max: int): int
+  {static} + readLine(scanner: Scanner): String
+}
+}
+
+package aetheria.view {
+class ConsoleView {
+  + showMainMenu(): void
+  + showStatus(hero: Hero): void
+  + showBattleStatus(hero: Hero, monster: Monster): void
+  + showTurnResult(result: TurnResult): void
+  + showInventory(hero: Hero): void
+  + showQuestBoard(manager: QuestManager): void
+  + showShop(shop: Shop, hero: Hero): void
+  + showHeroClassMenu(): void
+  + showRaceMenu(): void
+  + showMessage(text: String): void
+  + showError(text: String): void
+  + showPrompt(text: String): void
+}
+}
+
+class Main {
+  {static} + main(args: String[]): void
+}
+
+package aetheria.controller {
+class GameController {
+  - view: ConsoleView
+  - scanner: Scanner
+  - hero: Hero
+  - questManager: QuestManager
+  - encounterManager: EncounterManager
+  - shop: Shop
+  - running: boolean
+  + GameController(view: ConsoleView, scanner: Scanner)
+  + run(): void
+  - explore(): void
+  - handleVictory(monster: Monster): void
+}
+class BattleController {
+  - view: ConsoleView
+  - scanner: Scanner
+  - manager: BattleManager
+  + BattleController(view: ConsoleView, scanner: Scanner, manager: BattleManager)
+  + fight(hero: Hero, monster: Monster): boolean
+  - readAction(): int
+}
+class HeroCreationController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + HeroCreationController(view: ConsoleView, scanner: Scanner)
+  + createHero(): Hero
+}
+class InventoryController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + InventoryController(view: ConsoleView, scanner: Scanner)
+  + open(hero: Hero): void
+}
+class QuestController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + QuestController(view: ConsoleView, scanner: Scanner)
+  + open(manager: QuestManager, hero: Hero): void
+}
+class ShopController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + ShopController(view: ConsoleView, scanner: Scanner)
+  + open(shop: Shop, hero: Hero): void
+}
+}
+
+package aetheria.exception {
+abstract class AetheriaException {
+  + AetheriaException(message: String)
+}
+class InvalidInputException {
+  + InvalidInputException(message: String)
+}
+class InventoryFullException {
+  + InventoryFullException(message: String)
+}
+class ItemNotFoundException {
+  + ItemNotFoundException(message: String)
+}
+class InsufficientGoldException {
+  + InsufficientGoldException(message: String)
+}
+class SkillAlreadyUsedException {
+  + SkillAlreadyUsedException(message: String)
+}
+class QuestNotFoundException {
+  + QuestNotFoundException(message: String)
+}
+class QuestNotCompletedException {
+  + QuestNotCompletedException(message: String)
+}
+class QuestAlreadyClaimedException {
+  + QuestAlreadyClaimedException(message: String)
+}
+}
+
+Hero --|> Character
+Monster --|> Character
+Barbarian --|> Hero
+Bard --|> Hero
+Cleric --|> Hero
+Druid --|> Hero
+Fighter --|> Hero
+Monk --|> Hero
+Paladin --|> Hero
+Ranger --|> Hero
+Rogue --|> Hero
+Sorcerer --|> Hero
+Warlock --|> Hero
+Wizard --|> Hero
+Slime --|> Monster
+Goblin --|> Monster
+Mimic --|> Monster
+Skeleton --|> Monster
+Wolf --|> Monster
+Weapon --|> Item
+Potion --|> Item
+InvalidInputException --|> AetheriaException
+InventoryFullException --|> AetheriaException
+ItemNotFoundException --|> AetheriaException
+InsufficientGoldException --|> AetheriaException
+SkillAlreadyUsedException --|> AetheriaException
+QuestNotFoundException --|> AetheriaException
+QuestNotCompletedException --|> AetheriaException
+QuestAlreadyClaimedException --|> AetheriaException
+Character ..|> Damageable
+Bard ..|> SpellCaster
+Cleric ..|> SpellCaster
+Druid ..|> SpellCaster
+Paladin ..|> SpellCaster
+Ranger ..|> SpellCaster
+Sorcerer ..|> SpellCaster
+Warlock ..|> SpellCaster
+Wizard ..|> SpellCaster
+Slime ..|> SpellCaster
+Barbarian ..|> PhysicalSkillUser
+Fighter ..|> PhysicalSkillUser
+Monk ..|> PhysicalSkillUser
+Paladin ..|> PhysicalSkillUser
+Ranger ..|> PhysicalSkillUser
+Rogue ..|> PhysicalSkillUser
+Goblin ..|> PhysicalSkillUser
+Skeleton ..|> PhysicalSkillUser
+Wolf ..|> PhysicalSkillUser
+Mimic ..|> PhysicalSkillUser
+Bard ..|> Healer
+Cleric ..|> Healer
+Druid ..|> Healer
+Paladin ..|> Healer
+Slime ..|> Healer
+Druid ..|> Shapeshifter
+Mimic ..|> Shapeshifter
+Warlock ..|> LifeStealer
+Mimic ..|> LifeStealer
+Rogue ..|> StatusInflictor
+Sorcerer ..|> StatusInflictor
+Wizard ..|> StatusInflictor
+Mimic ..|> StatusInflictor
+Wolf ..|> StatusInflictor
+Hero *-- "1" Inventory : inventory
+Inventory o-- "0..10" Item : items
+Inventory --> "0..1" Weapon : equippedWeapon
+Shop o-- "1..*" Item : catalog
+Hero --> "1" HeroClass : heroClass
+Hero --> "1" HeroRace : race
+Monster --> "1" MonsterType : type
+Quest --> "1" MonsterType : targetType
+Character --> "0..3" StatusType : statuses
+Character --> "1" FormType : form
+QuestManager *-- "0..*" Quest : quests
+QuestManager --> "0..1" Quest : activeQuest
+Item ..> Hero
+Hero ..> Item
+Hero ..> Weapon
+Quest ..> Hero
+QuestManager ..> Hero
+Shop ..> Hero
+BattleManager ..> Hero
+BattleManager ..> Monster
+BattleManager ..> Character
+BattleManager ..> Potion
+BattleManager ..> TurnResult
+EncounterManager ..> Monster
+EncounterManager ..> MonsterType
+EncounterManager ..> Item
+HeroFactory ..> Hero
+HeroFactory ..> HeroClass
+HeroFactory ..> HeroRace
+Character ..> GameBalance
+BattleManager ..> GameBalance
+Hero ..> GameBalance
+Inventory ..> GameBalance
+SpellCaster ..> Character
+PhysicalSkillUser ..> Character
+Healer ..> Character
+LifeStealer ..> Character
+StatusInflictor ..> Character
+Inventory ..> InventoryFullException : <<throws>>
+Inventory ..> ItemNotFoundException : <<throws>>
+Hero ..> InsufficientGoldException : <<throws>>
+Hero ..> InventoryFullException : <<throws>>
+Hero ..> ItemNotFoundException : <<throws>>
+Shop ..> InsufficientGoldException : <<throws>>
+Shop ..> InventoryFullException : <<throws>>
+Shop ..> ItemNotFoundException : <<throws>>
+QuestManager ..> QuestNotFoundException : <<throws>>
+QuestManager ..> QuestNotCompletedException : <<throws>>
+QuestManager ..> QuestAlreadyClaimedException : <<throws>>
+Quest ..> QuestNotCompletedException : <<throws>>
+Quest ..> QuestAlreadyClaimedException : <<throws>>
+BattleManager ..> SkillAlreadyUsedException : <<throws>>
+BattleManager ..> ItemNotFoundException : <<throws>>
+InputHelper ..> InvalidInputException : <<throws>>
+GameController *-- BattleController
+GameController *-- HeroCreationController
+GameController *-- InventoryController
+GameController *-- QuestController
+GameController *-- ShopController
+Main ..> GameController
+GameController --> "1" ConsoleView : view
+BattleController --> "1" ConsoleView : view
+HeroCreationController --> "1" ConsoleView : view
+InventoryController --> "1" ConsoleView : view
+QuestController --> "1" ConsoleView : view
+ShopController --> "1" ConsoleView : view
+GameController *-- "1" QuestManager : questManager
+GameController *-- "1" EncounterManager : encounterManager
+GameController *-- "1" Shop : shop
+GameController --> "0..1" Hero : hero
+BattleController --> "1" BattleManager : manager
+HeroCreationController ..> HeroFactory
+HeroCreationController ..> InputHelper
+BattleController ..> InputHelper
+InventoryController ..> InputHelper
+QuestController ..> InputHelper
+ShopController ..> InputHelper
+BattleController ..> AetheriaException : <<catch>>
+InventoryController ..> AetheriaException : <<catch>>
+QuestController ..> AetheriaException : <<catch>>
+ShopController ..> AetheriaException : <<catch>>
+GameController ..> AetheriaException : <<catch>>
+QuestController ..> QuestManager
+ShopController ..> Shop
+ConsoleView ..> Hero
+ConsoleView ..> Monster
+ConsoleView ..> TurnResult
+ConsoleView ..> QuestManager
+ConsoleView ..> Shop
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+title Aetheria v2 - Tujuh interface kemampuan
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+interface SpellCaster {
+  {abstract} + castSpell(target: Character): String
+}
+interface PhysicalSkillUser {
+  {abstract} + performPhysicalSkill(target: Character): String
+}
+interface Healer {
+  {abstract} + healTarget(target: Character): String
+}
+interface Shapeshifter {
+  {abstract} + transform(): String
+  {abstract} + revertForm(): String
+}
+interface LifeStealer {
+  {abstract} + drainLife(target: Character): String
+}
+interface StatusInflictor {
+  {abstract} + applyStatus(target: Character): String
+}
+interface Damageable {
+  {abstract} + takeDamage(damage: int): int
+  {abstract} + isAlive(): boolean
+}
+abstract class Character <<ref>>
+Character ..|> Damageable
+SpellCaster ..> Character
+PhysicalSkillUser ..> Character
+Healer ..> Character
+LifeStealer ..> Character
+StatusInflictor ..> Character
+legend left
+  SpellCaster : Bard, Cleric, Druid, Paladin, Ranger, Sorcerer, Warlock, Wizard, Slime
+  PhysicalSkillUser : Barbarian, Fighter, Monk, Paladin, Ranger, Rogue, Goblin, Skeleton, Wolf, Mimic
+  Healer : Bard, Cleric, Druid, Paladin, Slime
+  Shapeshifter : Druid, Mimic
+  LifeStealer : Warlock, Mimic
+  StatusInflictor : Rogue, Sorcerer, Wizard, Mimic, Wolf
+  Damageable : Character
+endlegend
+@enduml

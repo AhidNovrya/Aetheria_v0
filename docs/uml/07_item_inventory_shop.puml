@@ -1,0 +1,73 @@
+@startuml
+title Aetheria v2 - Item, Inventory, Shop (Lutfi)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+abstract class Item {
+  - name: String
+  # Item(name: String)
+  + getName(): String
+  {abstract} + getDescription(): String
+  {abstract} + use(hero: Hero): String
+  {abstract} + isConsumable(): boolean
+}
+class Weapon {
+  - bonusAttack: int
+  + Weapon(name: String, bonusAttack: int)
+  + getBonusAttack(): int
+  + getDescription(): String
+  + use(hero: Hero): String
+  + isConsumable(): boolean
+}
+class Potion {
+  - healAmount: int
+  + Potion(name: String, healAmount: int)
+  + getHealAmount(): int
+  + getDescription(): String
+  + use(hero: Hero): String
+  + isConsumable(): boolean
+}
+class Inventory {
+  - items: List<Item>
+  - equippedWeapon: Weapon
+  + addItem(item: Item): void
+  + removeItem(item: Item): void
+  + getItems(): List<Item>
+  + getConsumables(): List<Item>
+  + equipWeapon(weapon: Weapon): void
+  + getEquippedWeapon(): Optional<Weapon>
+  + getWeaponBonus(): int
+  + isFull(): boolean
+  + sortByName(): void
+}
+class Shop {
+  - catalog: Map<Item, Integer>
+  {static} + createDefault(): Shop
+  + getCatalog(): Map<Item, Integer>
+  + buy(hero: Hero, item: Item): void
+}
+abstract class Hero <<ref>>
+class InventoryFullException <<ref>>
+class ItemNotFoundException <<ref>>
+class InsufficientGoldException <<ref>>
+class GameBalance <<ref>>
+Weapon --|> Item
+Potion --|> Item
+Hero *-- "1" Inventory : inventory
+Inventory o-- "0..10" Item : items
+Inventory --> "0..1" Weapon : equippedWeapon
+Shop o-- "1..*" Item : catalog
+Item ..> Hero
+Hero ..> Item
+Hero ..> Weapon
+Shop ..> Hero
+Inventory ..> GameBalance
+Inventory ..> InventoryFullException : <<throws>>
+Inventory ..> ItemNotFoundException : <<throws>>
+Shop ..> InsufficientGoldException : <<throws>>
+Shop ..> InventoryFullException : <<throws>>
+Shop ..> ItemNotFoundException : <<throws>>
+note as N1
+  Inventory tidak lagi bergantung ke Hero (useItem pindah ke Hero).
+end note
+@enduml

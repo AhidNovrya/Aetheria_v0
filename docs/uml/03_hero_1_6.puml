@@ -1,0 +1,80 @@
+@startuml
+title Aetheria v2 - Hero 1-6 (Ahid)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+class Barbarian {
+  {static} - SKILL_NAME: String = "Raging Strike"
+  + Barbarian(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+}
+class Bard {
+  {static} - SKILL_NAME: String = "Inspiring Tune"
+  + Bard(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+}
+class Cleric {
+  {static} - SKILL_NAME: String = "Healing Word"
+  + Cleric(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+}
+class Druid {
+  {static} - SKILL_NAME: String = "Wild Shape"
+  + Druid(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+  + transform(): String
+  + revertForm(): String
+}
+class Fighter {
+  {static} - SKILL_NAME: String = "Power Strike"
+  + Fighter(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+}
+class Monk {
+  {static} - SKILL_NAME: String = "Flurry of Blows"
+  + Monk(name: String, race: HeroRace)
+  + useSkill(target: Character): String
+  # applyLevelUpGrowth(): void
+  + getSkillName(): String
+  + performPhysicalSkill(target: Character): String
+}
+abstract class Hero <<ref>>
+interface SpellCaster <<ref>>
+interface PhysicalSkillUser <<ref>>
+interface Healer <<ref>>
+interface Shapeshifter <<ref>>
+Barbarian --|> Hero
+Bard --|> Hero
+Cleric --|> Hero
+Druid --|> Hero
+Fighter --|> Hero
+Monk --|> Hero
+Bard ..|> SpellCaster
+Cleric ..|> SpellCaster
+Druid ..|> SpellCaster
+Barbarian ..|> PhysicalSkillUser
+Fighter ..|> PhysicalSkillUser
+Monk ..|> PhysicalSkillUser
+Bard ..|> Healer
+Cleric ..|> Healer
+Druid ..|> Healer
+Druid ..|> Shapeshifter
+@enduml

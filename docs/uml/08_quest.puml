@@ -1,0 +1,49 @@
+@startuml
+title Aetheria v2 - Quest (Fergie)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+class Quest {
+  - title: String
+  - targetType: MonsterType
+  - requiredKills: int
+  - currentKills: int
+  - rewardExp: int
+  - rewardGold: int
+  - claimed: boolean
+  + Quest(title: String, targetType: MonsterType, requiredKills: int, rewardExp: int, rewardGold: int)
+  + recordKill(type: MonsterType): void
+  + getProgress(): String
+  + isCompleted(): boolean
+  + isClaimed(): boolean
+  + claimReward(hero: Hero): void
+}
+class QuestManager {
+  - quests: List<Quest>
+  - activeQuest: Quest
+  {static} + createDefault(): QuestManager
+  + getQuests(): List<Quest>
+  + getActiveQuest(): Optional<Quest>
+  + acceptQuest(index: int): void
+  + recordKill(type: MonsterType): void
+  + claimReward(hero: Hero): void
+}
+enum MonsterType <<ref>>
+abstract class Hero <<ref>>
+class QuestNotFoundException <<ref>>
+class QuestNotCompletedException <<ref>>
+class QuestAlreadyClaimedException <<ref>>
+Quest --> "1" MonsterType : targetType
+QuestManager *-- "0..*" Quest : quests
+QuestManager --> "0..1" Quest : activeQuest
+Quest ..> Hero
+QuestManager ..> Hero
+QuestManager ..> QuestNotFoundException : <<throws>>
+QuestManager ..> QuestNotCompletedException : <<throws>>
+QuestManager ..> QuestAlreadyClaimedException : <<throws>>
+Quest ..> QuestNotCompletedException : <<throws>>
+Quest ..> QuestAlreadyClaimedException : <<throws>>
+note as N1
+  QuestManager mendelegasikan recordKill/claimReward ke Quest.
+end note
+@enduml

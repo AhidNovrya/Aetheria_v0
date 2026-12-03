@@ -1,0 +1,85 @@
+@startuml
+title Aetheria v2 - Service murni (tanpa I/O)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+class BattleManager {
+  - random: Random
+  - hero: Hero
+  - monster: Monster
+  - skillUsed: boolean
+  - finished: boolean
+  + BattleManager(random: Random)
+  + start(hero: Hero, monster: Monster): TurnResult
+  + playerAttack(): TurnResult
+  + playerSkill(): TurnResult
+  + playerUsePotion(potion: Potion): TurnResult
+  + monsterTurn(): TurnResult
+  - processTurnStart(actor: Character): boolean
+  - processTurnEnd(actor: Character): List<String>
+  + isFinished(): boolean
+  + getWinner(): Optional<Character>
+  + endBattle(): void
+}
+class TurnResult <<record>> {
+  - messages: List<String>
+  - finished: boolean
+  + messages(): List<String>
+  + finished(): boolean
+}
+class EncounterManager {
+  - random: Random
+  - dropTable: Map<MonsterType, List<Item>>
+  + EncounterManager(random: Random)
+  + generateMonster(type: MonsterType, heroLevel: int): Monster
+  + generateRandomMonster(heroLevel: int): Monster
+  + rollDrop(monster: Monster): Optional<Item>
+}
+class HeroFactory {
+  {static} - REGISTRY: EnumMap<HeroClass, BiFunction<String, HeroRace, Hero>>
+  - HeroFactory()
+  {static} + create(type: HeroClass, name: String, race: HeroRace): Hero
+}
+class GameBalance {
+  {static} + BASE_EXP_PER_LEVEL: int = 50
+  {static} + MAX_INVENTORY_SIZE: int = 10
+  {static} + MIN_DAMAGE: int = 1
+  {static} + BURN_DAMAGE: int
+  {static} + POISON_DAMAGE: int
+  {static} + STATUS_DURATION: int
+  {static} + MONSTER_SKILL_CHANCE: double = 0.3
+  {static} + STARTING_POTIONS: int
+  {static} + STARTING_POTION_HEAL: int
+  {static} + BEAST_ATTACK_BONUS_PERCENT: int = 40
+  {static} + BEAST_DEFENSE_BONUS_PERCENT: int = 20
+  - GameBalance()
+  {static} + calculateDamage(attack: int, defense: int): int
+  {static} + expToNextLevel(level: int): int
+}
+abstract class Hero <<ref>>
+abstract class Monster <<ref>>
+abstract class Character <<ref>>
+abstract class Item <<ref>>
+class Potion <<ref>>
+enum MonsterType <<ref>>
+enum HeroClass <<ref>>
+enum HeroRace <<ref>>
+class SkillAlreadyUsedException <<ref>>
+class ItemNotFoundException <<ref>>
+BattleManager ..> Hero
+BattleManager ..> Monster
+BattleManager ..> Character
+BattleManager ..> Potion
+BattleManager ..> TurnResult
+EncounterManager ..> Monster
+EncounterManager ..> MonsterType
+EncounterManager ..> Item
+HeroFactory ..> Hero
+HeroFactory ..> HeroClass
+HeroFactory ..> HeroRace
+Character ..> GameBalance
+BattleManager ..> GameBalance
+Hero ..> GameBalance
+BattleManager ..> SkillAlreadyUsedException : <<throws>>
+BattleManager ..> ItemNotFoundException : <<throws>>
+@enduml

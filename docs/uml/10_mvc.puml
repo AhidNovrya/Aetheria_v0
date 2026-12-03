@@ -1,0 +1,111 @@
+@startuml
+title Aetheria v2 - View, Controller, Util
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+left to right direction
+class Main {
+  {static} + main(args: String[]): void
+}
+class GameController {
+  - view: ConsoleView
+  - scanner: Scanner
+  - hero: Hero
+  - questManager: QuestManager
+  - encounterManager: EncounterManager
+  - shop: Shop
+  - running: boolean
+  + GameController(view: ConsoleView, scanner: Scanner)
+  + run(): void
+  - explore(): void
+  - handleVictory(monster: Monster): void
+}
+class BattleController {
+  - view: ConsoleView
+  - scanner: Scanner
+  - manager: BattleManager
+  + BattleController(view: ConsoleView, scanner: Scanner, manager: BattleManager)
+  + fight(hero: Hero, monster: Monster): boolean
+  - readAction(): int
+}
+class HeroCreationController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + HeroCreationController(view: ConsoleView, scanner: Scanner)
+  + createHero(): Hero
+}
+class InventoryController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + InventoryController(view: ConsoleView, scanner: Scanner)
+  + open(hero: Hero): void
+}
+class QuestController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + QuestController(view: ConsoleView, scanner: Scanner)
+  + open(manager: QuestManager, hero: Hero): void
+}
+class ShopController {
+  - view: ConsoleView
+  - scanner: Scanner
+  + ShopController(view: ConsoleView, scanner: Scanner)
+  + open(shop: Shop, hero: Hero): void
+}
+class ConsoleView {
+  + showMainMenu(): void
+  + showStatus(hero: Hero): void
+  + showBattleStatus(hero: Hero, monster: Monster): void
+  + showTurnResult(result: TurnResult): void
+  + showInventory(hero: Hero): void
+  + showQuestBoard(manager: QuestManager): void
+  + showShop(shop: Shop, hero: Hero): void
+  + showHeroClassMenu(): void
+  + showRaceMenu(): void
+  + showMessage(text: String): void
+  + showError(text: String): void
+  + showPrompt(text: String): void
+}
+class InputHelper {
+  - InputHelper()
+  {static} + readInt(scanner: Scanner, min: int, max: int): int
+  {static} + readLine(scanner: Scanner): String
+}
+class BattleManager <<ref>>
+class QuestManager <<ref>>
+class EncounterManager <<ref>>
+class Shop <<ref>>
+class HeroFactory <<ref>>
+abstract class Hero <<ref>>
+abstract class Monster <<ref>>
+class TurnResult <<ref>>
+abstract class AetheriaException <<ref>>
+GameController *-- BattleController
+GameController *-- HeroCreationController
+GameController *-- InventoryController
+GameController *-- QuestController
+GameController *-- ShopController
+Main ..> GameController
+GameController --> "1" ConsoleView : view
+BattleController --> "1" ConsoleView : view
+HeroCreationController --> "1" ConsoleView : view
+InventoryController --> "1" ConsoleView : view
+QuestController --> "1" ConsoleView : view
+ShopController --> "1" ConsoleView : view
+GameController *-- "1" QuestManager : questManager
+GameController *-- "1" EncounterManager : encounterManager
+GameController *-- "1" Shop : shop
+GameController --> "0..1" Hero : hero
+BattleController --> "1" BattleManager : manager
+HeroCreationController ..> HeroFactory
+QuestController ..> QuestManager
+ShopController ..> Shop
+ConsoleView ..> Hero
+ConsoleView ..> Monster
+ConsoleView ..> TurnResult
+ConsoleView ..> QuestManager
+ConsoleView ..> Shop
+note as N1
+  Semua controller menangkap AetheriaException (try-catch) dan memakai InputHelper.readInt.\nTidak ada System.out/Scanner di package model.
+end note
+@enduml

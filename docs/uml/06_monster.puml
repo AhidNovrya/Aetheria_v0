@@ -1,0 +1,76 @@
+@startuml
+title Aetheria v2 - Monster (Raditya)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+abstract class Monster {
+  - expReward: int
+  - goldReward: int
+  - type: MonsterType
+  # Monster(name: String, hp: int, atk: int, def: int, exp: int, gold: int, type: MonsterType)
+  + getExpReward(): int
+  + getGoldReward(): int
+  + getType(): MonsterType
+  {static} # scale(base: int, heroLevel: int): int
+}
+class Slime {
+  {static} - SKILL_NAME: String = "Arcane Regenerate"
+  + Slime(heroLevel: int)
+  + useSkill(target: Character): String
+  + castSpell(target: Character): String
+  + healTarget(target: Character): String
+}
+class Goblin {
+  + Goblin(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+}
+class Mimic {
+  {static} - SKILL_NAME: String = "Mimic Bite"
+  + Mimic(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+  + transform(): String
+  + revertForm(): String
+  + drainLife(target: Character): String
+  + applyStatus(target: Character): String
+}
+class Skeleton {
+  {static} - SKILL_NAME: String = "Bone Strike"
+  + Skeleton(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+}
+class Wolf {
+  {static} - SKILL_NAME: String = "Rending Bite"
+  + Wolf(heroLevel: int)
+  + useSkill(target: Character): String
+  + performPhysicalSkill(target: Character): String
+  + applyStatus(target: Character): String
+}
+abstract class Character <<ref>>
+enum MonsterType <<ref>>
+interface SpellCaster <<ref>>
+interface PhysicalSkillUser <<ref>>
+interface Healer <<ref>>
+interface Shapeshifter <<ref>>
+interface LifeStealer <<ref>>
+interface StatusInflictor <<ref>>
+Monster --|> Character
+Slime --|> Monster
+Goblin --|> Monster
+Mimic --|> Monster
+Skeleton --|> Monster
+Wolf --|> Monster
+Slime ..|> SpellCaster
+Goblin ..|> PhysicalSkillUser
+Skeleton ..|> PhysicalSkillUser
+Wolf ..|> PhysicalSkillUser
+Mimic ..|> PhysicalSkillUser
+Slime ..|> Healer
+Mimic ..|> Shapeshifter
+Mimic ..|> LifeStealer
+Mimic ..|> StatusInflictor
+Wolf ..|> StatusInflictor
+Monster --> "1" MonsterType : type
+@enduml
